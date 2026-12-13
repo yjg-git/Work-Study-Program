@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: BagSpriteAtlas
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 1
+      compressionQuality: 50
+      maxTextureSize: 2048
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings: []
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 1
+      allowAlphaSplitting: 0
+      enableRotation: 1
+      enableTightPacking: 1
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: -1152940118, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    - {fileID: -142277203, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    - {fileID: 1791304186, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    - {fileID: 1050917065, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    - {fileID: 152491778, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    - {fileID: 1971109314, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    - {fileID: 61514653, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    - {fileID: 1594186503, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    - {fileID: 881266674, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    - {fileID: -2094651543, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - 5b50c5a89804257449156743d0c7e3b1: 152491778
+    - 5b50c5a89804257449156743d0c7e3b1: 1971109314
+    - 5b50c5a89804257449156743d0c7e3b1: 61514653
+    - 5b50c5a89804257449156743d0c7e3b1: 1594186503
+    - 5b50c5a89804257449156743d0c7e3b1: 881266674
+    - 5b50c5a89804257449156743d0c7e3b1: -2094651543
+    - 5b50c5a89804257449156743d0c7e3b1: -142277203
+    - 5b50c5a89804257449156743d0c7e3b1: -1152940118
+    - 5b50c5a89804257449156743d0c7e3b1: 1050917065
+    - 5b50c5a89804257449156743d0c7e3b1: 1791304186
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites:
+  - {fileID: 152491778, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  - {fileID: 1971109314, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  - {fileID: 61514653, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  - {fileID: 1594186503, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  - {fileID: 881266674, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  - {fileID: -2094651543, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  - {fileID: -142277203, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  - {fileID: -1152940118, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  - {fileID: 1050917065, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  - {fileID: 1791304186, guid: 5b50c5a89804257449156743d0c7e3b1, type: 3}
+  m_PackedSpriteNamesToIndex:
+  - Bag_20
+  - Bag_21
+  - Bag_22
+  - Bag_23
+  - Bag_24
+  - Bag_25
+  - Bag_17
+  - Bag_16
+  - Bag_19
+  - Bag_18
+  m_RenderDataMap: {}
+  m_Tag: BagSpriteAtlas
+  m_IsVariant: 0
