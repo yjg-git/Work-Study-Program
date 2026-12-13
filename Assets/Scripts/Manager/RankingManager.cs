@@ -42,6 +42,10 @@ public class RankingManager : MonoBehaviour
     {
         return sprite.GetSprite("Bag_" + num);
     }
+    /// <summary>
+    /// 获取排序后的list列表并返出去
+    /// </summary>
+    /// <returns></returns>
     public List<RankingData> GetSortedRankData()
     {
         List<RankingData> newdata = new List<RankingData>(rankdata);
