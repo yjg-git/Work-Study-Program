@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEditor;
 
-public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerMoveHandler
+public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerMoveHandler, IDragHandler, IBeginDragHandler, IEndDragHandler
 {
     [SerializeField]
     Image icon;
@@ -14,10 +14,12 @@ public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     BagData current;
     RectTransform parent;//canvas用来计算是否超出边界
+    [SerializeField] Image linshiicon;
 
     void Start()
     {
         parent = transform.parent.parent.parent.parent.parent.parent as RectTransform;
+        linshiicon = parent.Find("BagPanel/BagSlots/LinShiIcon").GetComponent<Image>();
         BagManager.Instance.tooltilp.SetParent(parent);
     }
 
@@ -94,5 +96,62 @@ public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
         }
 
         BagManager.Instance.tooltilp.anchoredPosition = finalPos;
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        linshiicon.GetComponent<RectTransform>().position = Input.mousePosition;
+        //linshiicon.GetComponent<RectTransform>().anchoredPosition += eventData.delta;
+    }
+
+    public void OnBeginDrag(PointerEventData eventData)
+    {
+        linshiicon.gameObject.SetActive(true);
+        linshiicon.sprite = BagManager.Instance.GetItemSprite(current.Id);
+        float alpha = 0.5f;
+        Color co = transform.gameObject.GetComponent<Image>().color;
+        co.a = alpha;
+        transform.gameObject.GetComponent<Image>().color = co;
+    }
+
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        linshiicon.gameObject.SetActive(false);
+        linshiicon.GetComponent<RectTransform>().anchoredPosition = Vector3.zero;
+        float alpha = 1f;
+        Color co = transform.gameObject.GetComponent<Image>().color;
+        co.a = alpha;
+        transform.gameObject.GetComponent<Image>().color = co;
+
+
+        List<RaycastResult> results = new List<RaycastResult>();
+        //射线检测  并把值存储到list里面
+        EventSystem.current.RaycastAll(eventData, results);
+        //临时变量用来记录托拽到别的格子的格子数据
+        BagSlotUI targetSlot = null;
+        foreach (var item in results)
+        {
+            //把拖拽的数据给到格子上   有数据就交换  没有数据就把拖拽的数据赋给空格子
+            if (item.gameObject.GetComponent<BagSlotUI>() == null)
+            {
+                continue;
+            }
+            else if (item.gameObject != gameObject)
+            {
+                targetSlot = item.gameObject.GetComponent<BagSlotUI>();
+                break;
+            }
+            else
+            {
+                break;
+            }
+        }
+        if (targetSlot == null)
+        {
+            return;
+        }
+        BagData targetdata = targetSlot.current;
+        //把自身数据和要被被拖拽的格子数据交给manager进行交换
+        BagManager.Instance.SwapItem(current, targetdata);
     }
 }

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.VisualScripting;
+using Unity.VisualScripting.Dependencies.Sqlite;
 using UnityEngine;
 using UnityEngine.U2D;
 
@@ -102,5 +103,24 @@ public class BagManager : MonoBehaviour
 
         return bagatlas.GetSprite("Bag_" + id);
     }
-
+    public void SwapItem(BagData itemA, BagData itemB)
+    {
+        //获取真实索引
+        int targetindex = bagDatas.IndexOf(itemA);
+        int endindex = bagDatas.IndexOf(itemB);
+        //要被拖拽到的格子是否为空，不为空就进行交换 为空就删除拖拽的格子数据并添加到末尾
+        if (itemB != null)
+        {
+            BagData temp = bagDatas[targetindex];
+            bagDatas[targetindex] = bagDatas[endindex];
+            bagDatas[endindex] = temp;
+        }
+        if (itemB == null)
+        {
+            bagDatas.Remove(itemA);
+            bagDatas.Add(itemA);
+        }
+        //刷新UI数据
+        NotifyDataChanged();
+    }
 }
