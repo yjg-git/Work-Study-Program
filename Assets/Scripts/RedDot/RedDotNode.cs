@@ -7,7 +7,7 @@ using UnityEngine;
 /// </summary>
 public class RedDotNode
 {
-    // 节点唯一ID（例如 "Main/Bag", "Main/Shop/Tab1"）
+    // 节点唯一ID（ "Main/Bag", "Main/Shop/Tab1"）
     public string NodeId { get; private set; }
 
     // 父节点ID（根节点为空）

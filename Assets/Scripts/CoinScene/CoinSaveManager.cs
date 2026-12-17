@@ -9,8 +9,6 @@ public class CoinSaveManager : MonoBehaviour
     public static CoinSaveManager Instance { get; set; }
     private string saveFolderPath;
     public string CurrentSavePath { get; private set; } // 记录当前正在玩的存档路径
-    List<string> savelist = new List<string>();
-    SavaToJsonList savaToJsonList = new SavaToJsonList();
     public event Action OnSaveData;
     public void Notfresll()
     {

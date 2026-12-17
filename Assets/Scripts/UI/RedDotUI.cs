@@ -29,6 +29,10 @@ public class RedDotUI : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 设置红点image启用还是禁用
+    /// </summary>
+    /// <param name="isOn">image的enable状态</param>
     public void Refresh(bool isOn)
     {
         if (image != null)

@@ -13,9 +13,9 @@ public class RedDotManager : MonoBehaviour
     private Dictionary<string, RedDotNode> nodes = new Dictionary<string, RedDotNode>();
     // 节点ID
     public const string MAIN = "Main";//主界面
-    public const string MAIN_BAG = "Main/Bag";//主界面/背包
-    public const string MAIN_RANKING = "Main/Ranking";//排行榜
-    public const string MAIN_EMAIL = "Main/Email";//邮件
+    public const string MAIN_BAG = "Main/Bag";//主界面/背包   点击进入就直接消除红点
+    public const string MAIN_RANKING = "Main/Ranking";//排行榜     点击进入就直接消除红点
+    public const string MAIN_EMAIL = "Main/Email";//邮件   业务逻辑红点，需要全部子节点满足条件后才能消除主界面入口的红点
     public const string MAIN_SHOP = "Main/Shop";//商城
     public const string MAIN_SHOP_TAB1 = "Main/Shop/Tab1";//主界面/商城/标签页1
     public const string MAIN_SHOP_TAB2 = "Main/Shop/Tab2";
@@ -23,15 +23,18 @@ public class RedDotManager : MonoBehaviour
     public const string MAIN_TASK = "Main/Task";//任务
     public const string MAIN_FRIEND = "Main/Friend";//好友
     public const string MAIN_GUILD = "Main/Guild";//工会
-    public const string MAIN_SKILL = "Main/Skill";////技能
+    public const string MAIN_SKILL = "Main/Skill";//技能
     public const string MAIN_TREASURECHEST = "Main/TreasureChest";//宝箱
-    public const string MAIN_FIRSTPURCHASEGIFTPACK = "Main/FirstPurchaseGiftPack";//首充礼包
-    public const string MAIN_BENEFITS = "Main/Benefits";//福利
+    public const string MAIN_FIRSTPURCHASEGIFTPACK = "Main/FirstPurchaseGiftPack";//首充礼包    点击进入就直接消除红点，不在乎是否充值
+    public const string MAIN_BENEFITS = "Main/Benefits";//福利     点击进入就直接消除红点
     public const string MAIN_COLLECTION = "Main/Collection";//图鉴
     public const string MAIN_MOUNTS = "Main/Mounts";//载具
     public const string MAIN_OUTFITS = "Main/Outfits";//时装
-    public const string MAIN_GUIDE = "Main/Guide";//攻略
+    public const string MAIN_GUIDE = "Main/Guide";//攻略    点击进入就直接消除红点
 
+    /// <summary>
+    /// 模拟红点的数据类，读取这个类来保证UI层的显示与隐藏
+    /// </summary>
     private string mockJsonPath => Path.Combine(Application.persistentDataPath, "RedDotMock.json");
     void Awake()
     {
@@ -80,8 +83,14 @@ public class RedDotManager : MonoBehaviour
         CreateNode(MAIN_SHOP_TAB2, MAIN_SHOP);
         CreateNode(MAIN_SHOP_TAB3, MAIN_SHOP);
     }
+    /// <summary>
+    /// 创建节点
+    /// </summary>
+    /// <param name="nodeid">自身节点</param>
+    /// <param name="parentid">所代表的父节点</param>
     private void CreateNode(string nodeid, string parentid)
     {
+        //自身节点有无被注册 
         if (nodes.ContainsKey(nodeid)) return;
 
         RedDotNode node = new RedDotNode(nodeid, parentid);
@@ -99,6 +108,42 @@ public class RedDotManager : MonoBehaviour
             }
         }
     }
+
+    /// <summary>
+    /// UI 注册绑定
+    /// </summary>
+    public void RegisterUI(string nodeId, RedDotUI ui)
+    {
+        if (ui == null) return;
+
+        if (!nodes.TryGetValue(nodeId, out RedDotNode node))
+        {
+            Debug.LogWarning($"注册红点 UI 失败，节点不存在: {nodeId}");
+            return;
+        }
+
+        if (!node.BindUIs.Contains(ui))
+        {
+            node.BindUIs.Add(ui);
+        }
+
+        ui.Refresh(node.FinalState);
+    }
+
+    /// <summary>
+    /// UI 注销绑定
+    /// </summary>
+    public void UnregisterUI(string nodeId, RedDotUI ui)
+    {
+        if (ui == null) return;
+        if (string.IsNullOrEmpty(nodeId)) return;
+
+        if (nodes.TryGetValue(nodeId, out RedDotNode node))
+        {
+            node.BindUIs.Remove(ui);
+        }
+    }
+
     /// <summary>
     /// 读取模拟服务器 JSON，没有就生成一份默认测试数据
     /// </summary>
@@ -113,6 +158,7 @@ public class RedDotManager : MonoBehaviour
         }
         else
         {
+            //初始化模拟服务器下发的状态，主界面入口的节点哪个亮
             mockData = new RedDotMockData();
             mockData.states.Add(new RedDotStateItem { nodeId = MAIN_BAG, isOn = true });
             mockData.states.Add(new RedDotStateItem { nodeId = MAIN_FRIEND, isOn = true });
@@ -244,41 +290,6 @@ public class RedDotManager : MonoBehaviour
             {
                 node.BindUIs.RemoveAt(i);
             }
-        }
-    }
-
-    /// <summary>
-    /// UI 注册绑定
-    /// </summary>
-    public void RegisterUI(string nodeId, RedDotUI ui)
-    {
-        if (ui == null) return;
-
-        if (!nodes.TryGetValue(nodeId, out RedDotNode node))
-        {
-            Debug.LogWarning($"注册红点 UI 失败，节点不存在: {nodeId}");
-            return;
-        }
-
-        if (!node.BindUIs.Contains(ui))
-        {
-            node.BindUIs.Add(ui);
-        }
-
-        ui.Refresh(node.FinalState);
-    }
-
-    /// <summary>
-    /// UI 注销绑定
-    /// </summary>
-    public void UnregisterUI(string nodeId, RedDotUI ui)
-    {
-        if (ui == null) return;
-        if (string.IsNullOrEmpty(nodeId)) return;
-
-        if (nodes.TryGetValue(nodeId, out RedDotNode node))
-        {
-            node.BindUIs.Remove(ui);
         }
     }
 
