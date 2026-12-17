@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -12,6 +13,18 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] private Button setBtn;
     [SerializeField] private Button closeBtn;
     [SerializeField] Button rankingBtn;
+    [SerializeField] private Button shoopingBtn;
+    [SerializeField] private Button treasureChestBtn;
+    [SerializeField] private Button firstPurchaseGiftPackBtn;
+    [SerializeField] private Button benefitsBtn;
+    [SerializeField] private Button questsBtn;
+    [SerializeField] private Button collectionBtn;
+    [SerializeField] private Button friendsBtn;
+    [SerializeField] private Button guildBtn;
+    [SerializeField] private Button mountsBtn;
+    [SerializeField] private Button outfitsBtn;
+    [SerializeField] private Button guideBtn;
+    [SerializeField] private Button skillBtn;
     private Button startBtn;
 
     Text nameTest;
@@ -97,6 +110,19 @@ public class MainMenuUI : MonoBehaviour
             addhpBtn = FindUI<Button>("AddHpBtn");
         }
         if (rankingBtn == null) { rankingBtn = FindUI<Button>("LeaderboardBtn"); }
+
+        if (shoopingBtn == null) { shoopingBtn = FindUI<Button>("ShoopingBtn"); }
+        if (treasureChestBtn == null) { treasureChestBtn = FindUI<Button>("TreasureChestBtn"); }
+        if (firstPurchaseGiftPackBtn == null) { firstPurchaseGiftPackBtn = FindUI<Button>("FirstPurchaseGiftPackBtn"); }
+        if (benefitsBtn == null) { benefitsBtn = FindUI<Button>("BenefitsBtn"); }
+        if (questsBtn == null) { questsBtn = FindUI<Button>("QuestsBtn"); }
+        if (collectionBtn == null) { collectionBtn = FindUI<Button>("CollectionBtn"); }
+        if (friendsBtn == null) { friendsBtn = FindUI<Button>("FriendsBtn"); }
+        if (guildBtn == null) { guildBtn = FindUI<Button>("GuildBtn"); }
+        if (mountsBtn == null) { mountsBtn = FindUI<Button>("MountsBtn"); }
+        if (outfitsBtn == null) { outfitsBtn = FindUI<Button>("OutfitsBtn"); }
+        if (guideBtn == null) { guideBtn = FindUI<Button>("GuideBtn"); }
+        if (skillBtn == null) { skillBtn = FindUI<Button>("SkillBtn"); }
     }
 
     public T FindUI<T>(string name) where T : Component
@@ -113,9 +139,13 @@ public class MainMenuUI : MonoBehaviour
     {
         if (bagBtn != null)
         {
-            bagBtn.onClick.AddListener(() => UIManager.Instance.OpenPanel("BagPanel"));
+            bagBtn.onClick.AddListener(() => { UIManager.Instance.OpenPanel("BagPanel"); RedDotManager.Instance.ClearNode(RedDotManager.MAIN_BAG); });
+
         }
-        if (emailBtn != null) emailBtn.onClick.AddListener(() => UIManager.Instance.OpenPanel("EmailPanel"));
+        if (emailBtn != null) emailBtn.onClick.AddListener(() =>
+        {
+            UIManager.Instance.OpenPanel("EmailPanel");
+        });
         if (setBtn != null) setBtn.onClick.AddListener(() => UIManager.Instance.OpenPanel("SetPanel"));
         if (startBtn != null)
         {
@@ -136,20 +166,70 @@ public class MainMenuUI : MonoBehaviour
         }
         if (rankingBtn != null)
         {
-            rankingBtn.onClick.AddListener(() => UIManager.Instance.OpenPanel("RankingPanel"));
+            rankingBtn.onClick.AddListener(() => { UIManager.Instance.OpenPanel("RankingPanel"); RedDotManager.Instance.ClearNode(RedDotManager.MAIN_RANKING); });
+        }
+
+
+        if (shoopingBtn != null)
+        {
+            shoopingBtn.onClick.AddListener(() => { });
+        }
+        if (treasureChestBtn != null)
+        {
+            treasureChestBtn.onClick.AddListener(() => { });
+        }
+        if (firstPurchaseGiftPackBtn != null)
+        {
+            firstPurchaseGiftPackBtn.onClick.AddListener(() => { RedDotManager.Instance.ClearNode(RedDotManager.MAIN_FIRSTPURCHASEGIFTPACK); });
+        }
+        if (benefitsBtn != null)
+        {
+            benefitsBtn.onClick.AddListener(() => { RedDotManager.Instance.ClearNode(RedDotManager.MAIN_BENEFITS); });
+        }
+        if (questsBtn != null)
+        {
+            questsBtn.onClick.AddListener(() => { });
+        }
+        if (collectionBtn != null)
+        {
+            collectionBtn.onClick.AddListener(() => { });
+        }
+        if (friendsBtn != null)
+        {
+            friendsBtn.onClick.AddListener(() => { });
+        }
+        if (guildBtn != null)
+        {
+            guildBtn.onClick.AddListener(() => { });
+        }
+        if (mountsBtn != null)
+        {
+            mountsBtn.onClick.AddListener(() => { });
+        }
+        if (outfitsBtn != null)
+        {
+            outfitsBtn.onClick.AddListener(() => { });
+        }
+        if (guideBtn != null)
+        {
+            guideBtn.onClick.AddListener(() => { RedDotManager.Instance.ClearNode(RedDotManager.MAIN_GUIDE); });
+        }
+        if (skillBtn != null)
+        {
+            skillBtn.onClick.AddListener(() => { });
         }
     }
 
     /// <summary>
-    /// Ëæ»úÃû×Ö
+    /// ????
     /// </summary>
     /// <returns></returns>
     string RandomName()
     {
         string Name = null;
-        string m = middle[Random.Range(0, middle.Length)];
-        string h = head[Random.Range(0, head.Length)];
-        string t = tail[Random.Range(0, tail.Length)];
+        string m = middle[UnityEngine.Random.Range(0, middle.Length)];
+        string h = head[UnityEngine.Random.Range(0, head.Length)];
+        string t = tail[UnityEngine.Random.Range(0, tail.Length)];
         return Name = h + m + t;
     }
 }
