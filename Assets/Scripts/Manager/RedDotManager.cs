@@ -50,7 +50,7 @@ public class RedDotManager : MonoBehaviour
         RecalculateAll();
     }
     /// <summary>
-    /// 静态树
+    /// 静态树  节点id信息注册到红点树中
     /// </summary>
     public void InitStaticTree()
     {
@@ -151,6 +151,7 @@ public class RedDotManager : MonoBehaviour
     {
         RedDotMockData mockData;
 
+        //判断路径是否合法 是否有文件
         if (File.Exists(mockJsonPath))
         {
             string json = File.ReadAllText(mockJsonPath);
@@ -177,6 +178,7 @@ public class RedDotManager : MonoBehaviour
 
         foreach (var item in mockData.states)
         {
+            //找到节点ID信息，并把是否显示红点bool给到自身状态
             if (nodes.TryGetValue(item.nodeId, out RedDotNode node))
             {
                 node.SelfState = item.isOn;
