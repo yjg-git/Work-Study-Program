@@ -1816,6 +1816,7 @@ GameObject:
   - component: {fileID: 1160623538}
   - component: {fileID: 1160623539}
   - component: {fileID: 1160623540}
+  - component: {fileID: 1160623541}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2032,6 +2033,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5afcdd8f497c2146a24900d83d6b473, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1160623541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1160623532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0551890000df32b4b960d9ca83390644, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  emailDatas: []
 --- !u!1 &1168633523
 GameObject:
   m_ObjectHideFlags: 0

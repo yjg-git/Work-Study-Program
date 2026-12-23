@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class RedDotManager : MonoBehaviour
 {
-    public static RedDotManager Instance { get; set; }
+    public static RedDotManager Instance { get; private set; }
     /// <summary>
     /// 红点树
     /// </summary>
@@ -48,6 +48,11 @@ public class RedDotManager : MonoBehaviour
         InitStaticTree();
         LoadMockData();
         RecalculateAll();
+        // 邮件入口只能靠子节点聚合，防止 Mock JSON 或旧逻辑把父节点自身状态锁死
+        if (nodes.TryGetValue(MAIN_EMAIL, out RedDotNode emailNode))
+        {
+            emailNode.SelfState = false;
+        }
     }
     /// <summary>
     /// 静态树  节点id信息注册到红点树中
@@ -114,6 +119,7 @@ public class RedDotManager : MonoBehaviour
     /// </summary>
     public void RegisterUI(string nodeId, RedDotUI ui)
     {
+        if (string.IsNullOrEmpty(nodeId)) return;
         if (ui == null) return;
 
         if (!nodes.TryGetValue(nodeId, out RedDotNode node))
@@ -135,6 +141,7 @@ public class RedDotManager : MonoBehaviour
     /// </summary>
     public void UnregisterUI(string nodeId, RedDotUI ui)
     {
+        if (string.IsNullOrEmpty(nodeId)) return;
         if (ui == null) return;
         if (string.IsNullOrEmpty(nodeId)) return;
 
@@ -168,6 +175,7 @@ public class RedDotManager : MonoBehaviour
             mockData.states.Add(new RedDotStateItem { nodeId = MAIN_FIRSTPURCHASEGIFTPACK, isOn = true });
             mockData.states.Add(new RedDotStateItem { nodeId = MAIN_GUIDE, isOn = true });
             mockData.states.Add(new RedDotStateItem { nodeId = MAIN_BENEFITS, isOn = true });
+            //mockData.states.Add(new RedDotStateItem { nodeId = MAIN_EMAIL, isOn = true });
 
             string json = JsonUtility.ToJson(mockData, true);
             File.WriteAllText(mockJsonPath, json);
@@ -298,21 +306,70 @@ public class RedDotManager : MonoBehaviour
     // 后续邮件动态节点预留
     public void RegisterDynamicNode(string nodeId, string parentId)
     {
-        if (nodes.ContainsKey(nodeId)) return;
-        CreateNode(nodeId, parentId);
+        if (string.IsNullOrEmpty(nodeId)) return;
+
+        if (!nodes.ContainsKey(nodeId))
+        {
+            CreateNode(nodeId, parentId);
+        }
+
+        // 已存在时也保证父子关系正确
+        if (nodes.TryGetValue(nodeId, out RedDotNode node) &&
+            !string.IsNullOrEmpty(parentId) &&
+            nodes.TryGetValue(parentId, out RedDotNode parentNode))
+        {
+            if (node.ParentId != parentId)
+                node.ParentId = parentId;
+
+            if (!parentNode.Children.Contains(node))
+                parentNode.Children.Add(node);
+        }
     }
 
     public void RemoveDynamicNode(string nodeId)
     {
+        if (string.IsNullOrEmpty(nodeId)) return;
         if (!nodes.TryGetValue(nodeId, out RedDotNode node)) return;
 
+        RedDotNode parent = null;
         if (!string.IsNullOrEmpty(node.ParentId) &&
-            nodes.TryGetValue(node.ParentId, out RedDotNode parent))
+            nodes.TryGetValue(node.ParentId, out RedDotNode parentNode))
         {
-            parent.Children.Remove(node);
+            parentNode.Children.Remove(node);
+            parent = parentNode;
         }
 
+        // 清理残留 UI 绑定
+        for (int i = node.BindUIs.Count - 1; i >= 0; i--)
+        {
+            if (node.BindUIs[i] != null)
+                node.BindUIs[i].Refresh(false);
+        }
+        node.BindUIs.Clear();
+
         nodes.Remove(nodeId);
-        RecalculateAll();
+
+        if (parent != null)
+            RecalculateUpwards(parent);
+        else
+            RecalculateAll();
+    }
+
+    // 批量清理某前缀的动态子节点（切账号/读档重建邮件红点用）
+    public void RemoveDynamicNodesByPrefix(string prefix)
+    {
+        if (string.IsNullOrEmpty(prefix)) return;
+
+        List<string> removeList = new List<string>();
+        foreach (var kv in nodes)
+        {
+            if (kv.Key.StartsWith(prefix))
+                removeList.Add(kv.Key);
+        }
+
+        for (int i = 0; i < removeList.Count; i++)
+        {
+            RemoveDynamicNode(removeList[i]);
+        }
     }
 }

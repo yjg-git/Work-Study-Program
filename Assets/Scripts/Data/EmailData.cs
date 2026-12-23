@@ -23,4 +23,21 @@ public class EmailData
     /// 邮件附件
     /// </summary>
     public string attachment;
+    /// <summary>
+    /// 是否领取附件
+    /// </summary>
+    public bool isClaimed;
+    /// <summary>
+    /// 几天后删除
+    /// </summary>
+    public string timeDay;
+    /// <summary>
+    /// 邮件类型
+    /// </summary>
+    public EmailType emailType;
+}
+public enum EmailType
+{
+    系统邮件 = 0,
+    活动邮件 = 1
 }

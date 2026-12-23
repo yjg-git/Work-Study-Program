@@ -52,6 +52,7 @@ public class SaveManager : MonoBehaviour
         currentSaveData.playerData = PlayerManager.Instance.PlayerData;
         currentSaveData.bagData = BagManager.Instance.bagDatas;
         currentSaveData.rankingDatas = RankingManager.Instance.rankdata;
+        currentSaveData.emailData = EmailManager.Instance.emailDatas;
 
         string path = GetSavePath(currentAccountName);
         string json = JsonUtility.ToJson(currentSaveData, true);
@@ -84,6 +85,20 @@ public class SaveManager : MonoBehaviour
         {
             RankingManager.Instance.rankdata = currentSaveData.rankingDatas;
             RankingManager.Instance.NotifyDataChanged();
+        }
+        if (EmailManager.Instance != null)
+        {
+            if (currentSaveData.emailData == null)
+            {
+                currentSaveData.emailData = new List<EmailData>();
+            }
+
+            EmailManager.Instance.emailDatas = currentSaveData.emailData;
+
+            // 关键：读档/切账号后重建邮件动态红点
+            EmailManager.Instance.RebuildEmailRedDots();
+
+            EmailManager.Instance.NotifyDataChanged();
         }
     }
     /// <summary>
