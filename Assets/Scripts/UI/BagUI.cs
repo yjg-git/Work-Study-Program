@@ -41,15 +41,27 @@ public class BagUI : MonoBehaviour, IDragHandler
     [SerializeField] ScrollRect rectshviw;
     void Awake()
     {
+        // if (BagManager.Instance != null)
+        // {
+        //     BagManager.Instance.OnBagChanged += RefreshAllSlotsList;
+        // }
+        // else
+        // {
+        //     Debug.LogError("BagManager 实例不存在，请检查场景里有没有挂载 BagManager 脚本！");
+        // }
+    }
+    void OnEnable()
+    {
         if (BagManager.Instance != null)
         {
+            //直接不刷新UI数据了，导致UI显示失误-->也有可能是别的地方有问题，待排查
+            //BagManager.Instance.OnBagChanged -= RefreshAllSlotsList;
             BagManager.Instance.OnBagChanged += RefreshAllSlotsList;
-        }
-        else
-        {
-            Debug.LogError("BagManager 实例不存在，请检查场景里有没有挂载 BagManager 脚本！");
+            RefreshAllSlotsList(); // 关键：重新打开背包时主动拉一次最新数据
         }
     }
+    //如果在disable的时候取消订阅的方法，会导致不刷新或者是刷新不及时，直接用destroy只有注销时在解除订阅事件
+    //但是又会导致订阅多个事件从而出现异常
     void OnDisable()
     {
         if (BagManager.Instance != null)
@@ -57,6 +69,13 @@ public class BagUI : MonoBehaviour, IDragHandler
             BagManager.Instance.OnBagChanged -= RefreshAllSlotsList;
         }
     }
+    // void OnDestroy()
+    // {
+    //     if (BagManager.Instance != null)
+    //     {
+    //         BagManager.Instance.OnBagChanged -= RefreshAllSlotsList;
+    //     }
+    // }
     void Start()
     {
         InstantListSlou();
@@ -122,6 +141,7 @@ public class BagUI : MonoBehaviour, IDragHandler
     void RefreshAllSlotsList()
     {
         var datas = BagManager.Instance.bagDatas;
+        print("背包物品数量：" + datas.Count);
         // 计算总行数
         int totalRows = Mathf.CeilToInt((float)datas.Count / 5);
 
@@ -133,6 +153,7 @@ public class BagUI : MonoBehaviour, IDragHandler
         content.sizeDelta = new Vector2(totalWidth, totalHeight);
 
         lastindex = -1;
+        print("bagui刷新方法获取的datas" + datas);
         UpdateVisibleSlots(datas);
     }
     void OnScrollChanged(Vector2 pos)
@@ -142,6 +163,7 @@ public class BagUI : MonoBehaviour, IDragHandler
     }
     void UpdateVisibleSlots(List<BagData> datas)
     {
+        if (datas == null) return;
         //couY 是 Content 的滑动距离。除以格子高度 itemHight，向下取整 (FloorToInt)，就算出了当前屏幕最上面那一行是第几行。
         //maxrow 是总共有多少行（总数据量 / 5列，向上取整）。
         //Clamp 是个保险，防止你滑得太快或者拉出边界，导致索引越界。
@@ -172,7 +194,7 @@ public class BagUI : MonoBehaviour, IDragHandler
             //赛数据到UI显示
             if (dataindex < datas.Count)
             {
-                Debug.Log($"格子 {i} 正在尝试渲染：{datas[dataindex].Id} 数量:{datas[dataindex].Number}");
+                Debug.Log($"格子 {i} 正在尝试渲染：{datas[dataindex].Id} 数量:{datas[dataindex].Number} 名字{datas[dataindex].Name}");
                 allSlots[i].UpdateSlotUI(datas[dataindex]);
             }
             else

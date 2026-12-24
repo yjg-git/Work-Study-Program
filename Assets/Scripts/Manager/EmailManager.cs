@@ -51,6 +51,47 @@ public class EmailManager : MonoBehaviour
         }
         NotifyDataChanged();
     }
+    public void ContentClatimItem(EmailData data)
+    {
+        if (data == null) return;
+
+        bool hasAttachment = !string.IsNullOrEmpty(data.attachment);
+
+        // 只有有附件且未领取时才发放，防止重复领取
+        if (hasAttachment && !data.isClaimed)
+        {
+            if (BagManager.Instance == null)
+            {
+                Debug.LogError("BagManager 不存在，无法发放附件");
+                return;
+            }
+
+
+            // 根据 attachment 映射并发到背包
+            BagData reward = new BagData();
+            reward.Id = 78; // 示例
+            reward.Number = 1;
+            reward.Name = data.attachment;
+            reward.Counter = data.Content;
+            reward.Lv = 0;
+            reward.Refined = 0;
+
+            if (BagManager.Instance != null && BagManager.Instance.bagDatas != null)
+            {
+                //添加到背包内  这步逻辑走了，但是背包没有同步刷新UI
+                BagManager.Instance.AddItem(reward);
+                print("确实要添加到背包！！");
+            }
+
+            data.isClaimed = true; // 领取成功
+            print($"领取{data.attachment}成功！！");
+        }
+
+        // 无附件邮件，点领取就等于已读
+        data.isRead = true;
+        SyncEmailRedDot(data);
+        NotifyDataChanged();
+    }
     public Sprite GetItemSprite(int id)
     {
         if (emailIcon == null) return null;

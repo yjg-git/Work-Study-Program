@@ -22,6 +22,11 @@ public class EmailLeftPanelUI : MonoBehaviour
     //删除逻辑有问题
     //程序关闭再次运行查找不到nodeid无法给红点
 
+    //复刻不加判空的代码，为什么会出现
+    // 领取附件的时候没有办法加到背包内
+    // 背包空物体拖拽会生成一个空格子数据
+    // 关闭背包界面只打开邮件界面领取附件，然后打开背包界面没有UI内容显示，只能再次领取背包才显示（可以测试关闭再打开背包界面，看是否有无及时刷新）
+
 
     [Header("预制体以及父位置")]
     [SerializeField] GameObject emailItemFab;
@@ -39,6 +44,7 @@ public class EmailLeftPanelUI : MonoBehaviour
 
     List<EmailItemsUI> emailItem = new List<EmailItemsUI>();
     EmailData selectedEmail = null;
+    bool IsCli = false;
     int i = 0;
     void Awake()
     {
@@ -92,6 +98,11 @@ public class EmailLeftPanelUI : MonoBehaviour
     #region 右侧单封邮件的领取/删除
     void ContentClatimBtn()
     {
+        if (selectedEmail == null) return;
+
+        EmailManager.Instance.ContentClatimItem(selectedEmail);
+        // 同步刷新右侧显示（比如清空/更新附件状态）
+        ShowRightDetail(selectedEmail);
         print("领取");
     }
     void ContentDeletBtn()
@@ -186,5 +197,12 @@ public class EmailLeftPanelUI : MonoBehaviour
     {
         selectedEmail = num;
         emailContentText.text = selectedEmail.Content;
+        contentClatimBtn.GetComponent<Button>().interactable = !selectedEmail.isClaimed;
+    }
+    void ShowRightDetail(EmailData data)
+    {
+        //直接把领取后的那一封邮件的按钮的interactable给禁用掉
+
+        contentClatimBtn.GetComponent<Button>().interactable = IsCli;
     }
 }

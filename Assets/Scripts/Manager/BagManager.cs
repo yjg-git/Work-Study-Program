@@ -24,6 +24,10 @@ public class BagManager : MonoBehaviour
         }
         Instance = this;
         bagatlas = Resources.Load<SpriteAtlas>("PictureCollection/BagSpriteAtlas");
+        // if (bagDatas == null)
+        // {
+        //     bagDatas = new List<BagData>();
+        // }
     }
     public List<BagData> bagDatas;
     /// <summary>
@@ -40,7 +44,11 @@ public class BagManager : MonoBehaviour
     /// <param name="newItem">新物品</param>
     public void AddItem(BagData newItem)
     {
-        if (newItem == null) return;
+        if (newItem == null || newItem.Number <= 0) return;
+        if (bagDatas == null) bagDatas = new List<BagData>();
+
+        // 清理可能混入的空数据，防止 LINQ 空引用
+        bagDatas.RemoveAll(a => a == null);
 
         //linq查询传入的物品在背包数据里有无，有的话就累加（一直到最大叠加数量然后新开格子），没有加新开格子存储显示
         var existingItem = bagDatas.FirstOrDefault(a => a.Id == newItem.Id && a.Number < maxSlot);
@@ -105,6 +113,13 @@ public class BagManager : MonoBehaviour
     }
     public void SwapItem(BagData itemA, BagData itemB)
     {
+        //加判断防止itemA以及itemB全部等于null的时候把空数据加入bagdatas
+        if (itemA == null)
+        {
+            return;
+        }
+        if (bagDatas == null) return;
+        print("拖拽按钮的第一个参数itemA：" + itemA);
         //获取真实索引
         int targetindex = bagDatas.IndexOf(itemA);
         int endindex = bagDatas.IndexOf(itemB);

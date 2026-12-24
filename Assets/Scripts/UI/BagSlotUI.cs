@@ -29,6 +29,7 @@ public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     /// <param name="data">物品数据结构</param>
     public void UpdateSlotUI(BagData data)
     {
+        print("格子的更新UI方法" + data);
         current = data;
         if (data == null)
         {
@@ -100,14 +101,25 @@ public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     public void OnDrag(PointerEventData eventData)
     {
+        if (current == null)
+        {
+            eventData.pointerDrag = null; return;
+        }
         linshiicon.GetComponent<RectTransform>().position = Input.mousePosition;
         //linshiicon.GetComponent<RectTransform>().anchoredPosition += eventData.delta;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        if (current == null)
+        {
+            eventData.pointerDrag = null; return;
+        }
         linshiicon.gameObject.SetActive(true);
-        linshiicon.sprite = BagManager.Instance.GetItemSprite(current.Id);
+        if (current != null)
+        {
+            linshiicon.sprite = BagManager.Instance.GetItemSprite(current.Id);
+        }
         float alpha = 0.5f;
         Color co = transform.gameObject.GetComponent<Image>().color;
         co.a = alpha;
@@ -116,6 +128,10 @@ public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        if (current == null)
+        {
+            eventData.pointerDrag = null; return;
+        }
         linshiicon.gameObject.SetActive(false);
         linshiicon.GetComponent<RectTransform>().anchoredPosition = Vector3.zero;
         float alpha = 1f;
