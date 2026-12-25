@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Linq;
+using Unity.VisualScripting;
 
 public class EmailLeftPanelUI : MonoBehaviour
 {
@@ -48,8 +50,22 @@ public class EmailLeftPanelUI : MonoBehaviour
     int i = 0;
     void Awake()
     {
-        EmailManager.Instance.OnEmailChanged += RefreshAllSlots;
+        //EmailManager.Instance.OnEmailChanged += RefreshAllSlots;
         emailContentText.text = "";
+    }
+    void OnEnable()
+    {
+        if (EmailManager.Instance != null)
+        {
+            EmailManager.Instance.OnEmailChanged += RefreshAllSlots;
+        }
+    }
+    void OnDisable()
+    {
+        if (EmailManager.Instance != null)
+        {
+            EmailManager.Instance.OnEmailChanged -= RefreshAllSlots;
+        }
     }
     void Start()
     {
@@ -73,25 +89,30 @@ public class EmailLeftPanelUI : MonoBehaviour
     /// </summary>
     private void AddBtn()
     {
-        i++;
+        //保存数据之后，再次运行程序点击添加测试按钮，i==0 然后++ id就会从0/1开始
+        //应该获取所有的nodeid并找到最大值然后 + 1
+
+        //linq直接获取最大的ID然后+1 并存入到manager里
+        int maxID = EmailManager.Instance.emailDatas.Where(s => s != null).Select(s => s.id).DefaultIfEmpty(0).Max();
+        int newId = maxID + 1;
+        print($"linq语句查询到的最大的id是：{maxID}   最新ID为{newId}");
         EmailData data = new EmailData();
-        data.attachment = "宝箱";
-        data.Content = "这个是宝箱，系统进行的补偿";
-        data.id = i;
+        data.Content = "明天下午13.00-15.00系统维护，届时无法登录游戏，已登录的游戏也会强制下线的";
+        data.id = newId;
         data.isRead = false;
-        data.Title = "系统邮件：\n维护系统大放送，宝箱*1";
+        data.Title = "系统邮件：\n系统大维护";
         data.timeDay = UnityEngine.Random.Range(0, 10).ToString();
         data.emailType = 0;
-        data.isClaimed = false;
+        //data.isClaimed = false;
         EmailManager.Instance.AddItem(data);
     }
     void DeleteBtn()
     {
-        print("删除已读");
+        EmailManager.Instance.DeleteAll();
     }
     void ClaimBtn()
     {
-        print("一键领取");
+        EmailManager.Instance.ClaimAll();
     }
     #endregion
 
@@ -100,7 +121,7 @@ public class EmailLeftPanelUI : MonoBehaviour
     {
         if (selectedEmail == null) return;
 
-        EmailManager.Instance.ContentClatimItem(selectedEmail);
+        EmailManager.Instance.ContentClatimItem(selectedEmail, true);
         // 同步刷新右侧显示（比如清空/更新附件状态）
         ShowRightDetail(selectedEmail);
         print("领取");
@@ -197,12 +218,23 @@ public class EmailLeftPanelUI : MonoBehaviour
     {
         selectedEmail = num;
         emailContentText.text = selectedEmail.Content;
-        contentClatimBtn.GetComponent<Button>().interactable = !selectedEmail.isClaimed;
+
+        //点击就会直接领取，应该是点击变成已读，不领取
+        EmailManager.Instance.ContentClatimItem(selectedEmail, false);
+
+        if (string.IsNullOrWhiteSpace(selectedEmail.attachment))
+        {
+            contentClatimBtn.GetComponent<Button>().interactable = false;
+            print($"附件为空:{selectedEmail.attachment}直接禁用或者隐藏领取按钮");
+        }
+        else
+        {
+            contentClatimBtn.GetComponent<Button>().interactable = !selectedEmail.isClaimed;
+        }
     }
     void ShowRightDetail(EmailData data)
     {
         //直接把领取后的那一封邮件的按钮的interactable给禁用掉
-
-        contentClatimBtn.GetComponent<Button>().interactable = IsCli;
+        contentClatimBtn.GetComponent<Button>().interactable = !data.isClaimed;
     }
 }

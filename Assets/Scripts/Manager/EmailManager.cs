@@ -31,13 +31,25 @@ public class EmailManager : MonoBehaviour
     {
         //原先的程序运行的红点没有保存，再次运行红点不显示，节点丢失
         //需要解决把原先的节点同步存入，再次进入的时候并读取
+
+        //原先已有的邮件，再次点击新建邮件，就会出现问题（同时显示多封，是nodeid没有清理干净导致新建邮件用之前的了）
+        //每次新建的时候都会从 EMAIL_ITEM_PREFIX + 1 ····开始去新建
         if (emailItems == null) return;
 
         emailDatas.Add(emailItems);
         SyncEmailRedDot(emailItems);
         NotifyDataChanged();
     }
+    /// <summary>
+    /// 单封邮件的删除
+    /// </summary>
+    /// <param name="data"></param>
     public void DeletItem(EmailData data)
+    {
+        DeletOne(data);
+        NotifyDataChanged();
+    }
+    void DeletOne(EmailData data)
     {
         if (data == null) return;
 
@@ -49,23 +61,74 @@ public class EmailManager : MonoBehaviour
         {
             RedDotManager.Instance.RemoveDynamicNode(nodeId);
         }
+    }
+    /// <summary>
+    /// 删除所有的已读的邮件
+    /// </summary>
+    public void DeleteAll()
+    {
+        print("遍历了所有的邮件并找到已读的，并删除了");
+        //分为已读未领取 --> 领取之后
+        //  已读已领取
+        //倒序 防止出现报错-->运行时修改
+        for (int i = emailDatas.Count - 1; i >= 0; i--)
+        {
+            var item = emailDatas[i];
+            if (item == null) continue;
+            if (item.isRead)
+            {
+                ContentClatimItemInternal(item, true);
+                DeletOne(item);
+            }
+            //DeletItem(item);
+        }
         NotifyDataChanged();
     }
-    public void ContentClatimItem(EmailData data)
+    /// <summary>
+    /// 领取所有的未领取的邮件并已读
+    /// </summary>
+    public void ClaimAll()
+    {
+        print("遍历了所有的未领取的邮件，领取之后，并标记为已读");
+        foreach (var item in emailDatas)
+        {
+            //过滤一下 已领取的邮件 --> 需要去过滤查找  因为有可能是已读但是未领取
+            if (!item.isClaimed)
+            {
+                print("过滤已读和已领取的剩下的邮件：" + item.Content);
+                ContentClatimItemInternal(item, true);
+            }
+        }
+        NotifyDataChanged();
+    }
+    /// <summary>
+    /// 单封邮件的领取
+    /// </summary>
+    /// <param name="data"></param>
+    public void ContentClatimItem(EmailData data, bool isclaimedNum)
+    {
+        ContentClatimItemInternal(data, isclaimedNum);
+
+        NotifyDataChanged();
+    }
+    /// <summary>
+    /// 处理领取的逻辑，可以在单封以及一键领取全部去调用
+    /// </summary>
+    /// <param name="data"></param>
+    public void ContentClatimItemInternal(EmailData data, bool isclaimedNum)
     {
         if (data == null) return;
 
         bool hasAttachment = !string.IsNullOrEmpty(data.attachment);
 
         // 只有有附件且未领取时才发放，防止重复领取
-        if (hasAttachment && !data.isClaimed)
+        if (hasAttachment && !data.isClaimed && isclaimedNum == true)
         {
             if (BagManager.Instance == null)
             {
                 Debug.LogError("BagManager 不存在，无法发放附件");
                 return;
             }
-
 
             // 根据 attachment 映射并发到背包
             BagData reward = new BagData();
@@ -90,7 +153,6 @@ public class EmailManager : MonoBehaviour
         // 无附件邮件，点领取就等于已读
         data.isRead = true;
         SyncEmailRedDot(data);
-        NotifyDataChanged();
     }
     public Sprite GetItemSprite(int id)
     {
@@ -98,22 +160,35 @@ public class EmailManager : MonoBehaviour
 
         return emailIcon.GetSprite("Bag_" + id);
     }
+    /// <summary>
+    /// 获取邮件的nodeid
+    /// </summary>
+    /// <param name="emailId"></param>
+    /// <returns></returns>
     public string GetEmailNodeId(int emailId)
     {
         return EMAIL_ITEM_PREFIX + emailId;
     }
-    // 单封邮件红点规则：未读，或 有附件且未领取
+    /// <summary>
+    /// 单封邮件红点规则：未读，或 有附件且未领取(也保持单封邮件的未读)
+    /// </summary>
+    /// <param name="data"></param>
+    /// <returns></returns>
     public bool HasEmailRedDot(EmailData data)
     {
         if (data == null) return false;
 
         bool hasAttachment = !string.IsNullOrEmpty(data.attachment);
-        bool needClaim = hasAttachment && !data.isClaimed;
+        bool needClaim = hasAttachment && !data.isClaimed && !data.isRead;
+        print($"hasAttachment:{hasAttachment}     //     needClaim:{needClaim}     //     !data.isRead || needClaim:{!data.isRead || needClaim}");
 
         return !data.isRead || needClaim;
     }
 
-    // 单封邮件同步红点节点
+    /// <summary>
+    /// 单封邮件同步红点节点
+    /// </summary>
+    /// <param name="data"></param>
     public void SyncEmailRedDot(EmailData data)
     {
         if (data == null) return;
@@ -124,7 +199,9 @@ public class EmailManager : MonoBehaviour
         RedDotManager.Instance.SetNodeState(nodeId, HasEmailRedDot(data));
     }
 
-    // 读档/切账号后全量重建邮件动态红点
+    /// <summary>
+    /// 读档/切账号后全量重建邮件动态红点
+    /// </summary>
     public void RebuildEmailRedDots()
     {
         if (RedDotManager.Instance == null) return;
