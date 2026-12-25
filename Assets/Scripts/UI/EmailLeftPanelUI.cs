@@ -46,8 +46,6 @@ public class EmailLeftPanelUI : MonoBehaviour
 
     List<EmailItemsUI> emailItem = new List<EmailItemsUI>();
     EmailData selectedEmail = null;
-    bool IsCli = false;
-    int i = 0;
     void Awake()
     {
         //EmailManager.Instance.OnEmailChanged += RefreshAllSlots;
