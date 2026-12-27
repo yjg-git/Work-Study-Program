@@ -13,12 +13,11 @@ public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     Text textnum;
 
     BagData current;
-    RectTransform parent;//canvas用来计算是否超出边界
-    [SerializeField] Image linshiicon;
+    [SerializeField] RectTransform parent;//canvas用来计算是否超出边界
+    Image linshiicon;
 
     void Start()
     {
-        parent = transform.parent.parent.parent.parent.parent.parent as RectTransform;
         linshiicon = parent.Find("BagPanel/BagSlots/LinShiIcon").GetComponent<Image>();
         BagManager.Instance.tooltilp.SetParent(parent);
     }
@@ -46,7 +45,9 @@ public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     {
         if (current != null)
         {
-            BagManager.Instance.tooltilp.gameObject.SetActive(true);
+            var tip = BagManager.Instance.tooltilp;
+            tip.gameObject.SetActive(true);
+            tip.SetAsLastSibling();
             UpdateSlotConter(current);
         }
     }
@@ -72,28 +73,32 @@ public class BagSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     public void OnPointerMove(PointerEventData eventData)
     {
+        var tip = BagManager.Instance.tooltilp;
+        tip.SetAsLastSibling();
         //BagManager.Instance.tooltilp.transform.position = new Vector3(Input.mousePosition.x + 20, Input.mousePosition.y - 10);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, eventData.position, null, out Vector2 localpos);
         Vector2 finalPos = localpos;
         finalPos.x += 20f;
         finalPos.y -= 20f;
-        float tooltipWidth = BagManager.Instance.tooltilp.rect.width;
-        float tooltipHeight = BagManager.Instance.tooltilp.rect.height;
-
+        float tooltipWidth = tip.rect.width;
+        float tooltipHeight = tip.rect.height;
+        print($"返出来的localpos：{localpos}");
         // 3. X轴翻转判断（是否超出右边界）
         // 假设 parentRect 的中心点坐标为 0，那么右边界大概是 parentRect.rect.width / 2
         // 或者更精确的是判断 mousePos.x + tooltipWidth > parentRect.rect.xMax
-        if (localpos.x + tooltipWidth + 20f > parent.rect.width / 2f)
+        if (localpos.x + tooltipWidth > parent.rect.width / 2f)
         {
             // 右边放不下了，翻转到鼠标左边
-            finalPos.x = localpos.x - tooltipWidth - 10f;
+            finalPos.x = localpos.x - tooltipWidth;
+            print($"X轴计算得来的：{finalPos.x}+位置X加宽:{localpos.x + tooltipWidth}");
         }
 
         // 4. Y轴翻转判断（是否超出下边界）
-        if (localpos.y - tooltipHeight - 20f < -parent.rect.height / 2f)
+        if (localpos.y - tooltipHeight < -parent.rect.height / 2f)
         {
             // 下边放不下了，翻转到鼠标上方
-            finalPos.y = localpos.y + tooltipHeight + 10f;
+            finalPos.y = localpos.y + tooltipHeight;
+            print($"Y轴计算得来的：{finalPos.y}+位置Y减高{localpos.y - tooltipHeight}");
         }
 
         BagManager.Instance.tooltilp.anchoredPosition = finalPos;

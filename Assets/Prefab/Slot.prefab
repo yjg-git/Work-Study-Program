@@ -173,7 +173,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6475072980176167479
 RectTransform:
   m_ObjectHideFlags: 0
@@ -291,3 +291,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   icon: {fileID: 7064468832550063484}
   textnum: {fileID: 7987546523658614768}
+  parent: {fileID: 0}

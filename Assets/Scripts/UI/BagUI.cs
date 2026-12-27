@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using System.Linq;
 using System;
 
-public class BagUI : MonoBehaviour, IDragHandler
+public class BagUI : MonoBehaviour, IDragHandler, IPointerDownHandler
 {
     //5x6背包格 数据驱动生成
     //物品的prefab 与 格子对齐 
@@ -217,5 +217,10 @@ public class BagUI : MonoBehaviour, IDragHandler
         newpos.x = Mathf.Clamp(newpos.x, minX, maxX);
         newpos.y = Mathf.Clamp(newpos.y, minY, maxY);
         rect.anchoredPosition = newpos;
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        transform.SetAsLastSibling();
     }
 }

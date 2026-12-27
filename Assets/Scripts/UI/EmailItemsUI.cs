@@ -25,6 +25,7 @@ public class EmailItemsUI : MonoBehaviour
             emailText.text = "";
             emailTime.text = "";
             contentImage.sprite = null;
+            SetSelected(false);
 
             gameObject.SetActive(false);
             return;
@@ -45,5 +46,14 @@ public class EmailItemsUI : MonoBehaviour
     public EmailData GetCurrentData()
     {
         return currentData;
+    }
+    /// <summary>
+    /// 选中更改颜色高亮
+    /// </summary>
+    /// <param name="isSelected"></param>
+    public void SetSelected(bool isSelected)
+    {
+        // 改边框颜色/透明度
+        gameObject.transform.GetComponent<Image>().color = isSelected ? Color.yellow : Color.white;
     }
 }

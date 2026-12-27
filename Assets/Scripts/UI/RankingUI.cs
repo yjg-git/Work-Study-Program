@@ -1,10 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Pool;
 using UnityEngine.UI;
 
-public class RankingUI : MonoBehaviour
+public class RankingUI : MonoBehaviour, IPointerDownHandler
 {
     [Header("UI 引用")]
     [SerializeField] GameObject rankplayerfab;//预制体
@@ -21,7 +22,21 @@ public class RankingUI : MonoBehaviour
     private int lastStartIndex = -1;               // 记录上一次滑动的起始索引，用于防抖
     void Awake()
     {
-        RankingManager.Instance.OnRankChanged += RefreshAllSlots;
+
+    }
+    void OnEnable()
+    {
+        if (RankingManager.Instance != null)
+        {
+            RankingManager.Instance.OnRankChanged += RefreshAllSlots;
+        }
+    }
+    void OnDisable()
+    {
+        if (RankingManager.Instance != null)
+        {
+            RankingManager.Instance.OnRankChanged -= RefreshAllSlots;
+        }
     }
     void Start()
     {
@@ -130,5 +145,9 @@ public class RankingUI : MonoBehaviour
                 uiList[i].UpdataItemCounter(null, -1);
             }
         }
+    }
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        transform.SetAsLastSibling();
     }
 }

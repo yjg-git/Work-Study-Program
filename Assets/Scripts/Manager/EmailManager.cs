@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.U2D;
 
@@ -214,5 +215,14 @@ public class EmailManager : MonoBehaviour
         {
             SyncEmailRedDot(emailDatas[i]);
         }
+    }
+    /// <summary>
+    /// 排序：已读放在最下面，未读放在最上面
+    /// </summary>
+    /// <returns></returns>
+    public List<EmailData> GetSortedRankData()
+    {
+        List<EmailData> newdata = new List<EmailData>(emailDatas);
+        return newdata.OrderBy(a => a.isRead).ThenBy(a => a.isClaimed).ToList();
     }
 }
