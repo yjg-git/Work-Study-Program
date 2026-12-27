@@ -146,6 +146,10 @@ public class RankingUI : MonoBehaviour, IPointerDownHandler
             }
         }
     }
+    /// <summary>
+    /// 点击选中显示在最顶层
+    /// </summary>
+    /// <param name="eventData"></param>
     public void OnPointerDown(PointerEventData eventData)
     {
         transform.SetAsLastSibling();

@@ -226,6 +226,9 @@ public class EmailLeftPanelUI : MonoBehaviour, IDragHandler, IPointerDownHandler
             emailContentText.text = "";
         }
     }
+    /// <summary>
+    /// 刷新content显示的高度-->内容是虚拟的
+    /// </summary>
     void RefreshAllSlotItems()
     {
         var datas = EmailManager.Instance.GetSortedRankData();
@@ -234,13 +237,19 @@ public class EmailLeftPanelUI : MonoBehaviour, IDragHandler, IPointerDownHandler
         lastStartIndex = -1;
         UpdateVisibleSlots(datas);
     }
-
+    /// <summary>
+    /// 监听滑动的事件
+    /// </summary>
+    /// <param name="arg0"></param>
     private void OnScrollChanged(Vector2 arg0)
     {
         var datas = EmailManager.Instance.GetSortedRankData();
         UpdateVisibleSlots(datas);
     }
-
+    /// <summary>
+    /// 更新数据方法到格子内-->虚拟的内容格子数据，根据滑动的位置来计算出相应要显示的格子内容数据
+    /// </summary>
+    /// <param name="datas"></param>
     void UpdateVisibleSlots(List<EmailData> datas)
     {
         float contentY = content.anchoredPosition.y;
@@ -260,6 +269,7 @@ public class EmailLeftPanelUI : MonoBehaviour, IDragHandler, IPointerDownHandler
             if (dataIndex < datas.Count)
             {
                 emailItem[i].SetEmailItemData(datas[dataIndex]);
+                //更新下选中状态
                 emailItem[i].SetSelected(emailItem[i].GetCurrentData() == selectedEmail);
             }
             else
@@ -287,6 +297,9 @@ public class EmailLeftPanelUI : MonoBehaviour, IDragHandler, IPointerDownHandler
             contentClatimBtn.GetComponent<Button>().interactable = !selectedEmail.isClaimed;
         }
     }
+    /// <summary>
+    /// 刷新选中高光
+    /// </summary>
     void RefreshSelectedHighlight()
     {
         for (int i = 0; i < emailItem.Count; i++)
@@ -297,12 +310,19 @@ public class EmailLeftPanelUI : MonoBehaviour, IDragHandler, IPointerDownHandler
             ui.SetSelected(ui.GetCurrentData() == selectedEmail);
         }
     }
+    /// <summary>
+    /// 领取的时候，禁用当前邮件的领取按钮
+    /// </summary>
+    /// <param name="data"></param>
     void ShowRightDetail(EmailData data)
     {
         //直接把领取后的那一封邮件的按钮的interactable给禁用掉
         contentClatimBtn.GetComponent<Button>().interactable = !data.isClaimed;
     }
-
+    /// <summary>
+    /// 拖拽/限制屏幕内移动
+    /// </summary>
+    /// <param name="eventData"></param>
     public void OnDrag(PointerEventData eventData)
     {
         //transform.GetComponent<RectTransform>().anchoredPosition += eventData.delta;
