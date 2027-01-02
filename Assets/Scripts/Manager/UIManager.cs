@@ -69,7 +69,12 @@ public class UIManager : MonoBehaviour
         {
             panel.SetActive(false);
             SaveManager.Instance.SaveGame();
-            EditorApplication.isPlaying = false;
+            // 根据是否在编辑器中运行，选择不同的退出方式
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false; // 在编辑器中停止运行
+#else
+            Application.Quit(); // 在打包后的游戏中退出程序
+#endif
         }
     }
 }

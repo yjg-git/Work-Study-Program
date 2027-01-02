@@ -196,7 +196,7 @@ public class MainMenuUI : MonoBehaviour
         }
         if (friendsBtn != null)
         {
-            friendsBtn.onClick.AddListener(() => { });
+            friendsBtn.onClick.AddListener(() => { UIManager.Instance.OpenPanel("ChatPanel"); RedDotManager.Instance.ClearNode(RedDotManager.MAIN_FRIEND); });
         }
         if (guildBtn != null)
         {

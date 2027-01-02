@@ -1,6 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using TreeEditor;
 using UnityEngine;
 
 public class PlayerAni : MonoBehaviour
@@ -38,7 +35,7 @@ public class PlayerAni : MonoBehaviour
     {
         //先确定偏移量   在算出摄像机到玩家的距离  平滑的过去
         Vector3 spyl = transform.TransformPoint(offset);
-        Vector3 sxjwz = Vector3.SmoothDamp(main.transform.position, spyl, ref yd,0.1f);
+        Vector3 sxjwz = Vector3.SmoothDamp(main.transform.position, spyl, ref yd, 0.1f);
         main.transform.position = sxjwz;
         main.transform.LookAt(transform.position);
     }
